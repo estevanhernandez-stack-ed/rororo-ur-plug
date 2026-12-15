@@ -1,0 +1,154 @@
+{
+  "run": "ur-plug-0-1",
+  "repo": "C:\\Users\\estev\\Projects\\rororo-ur-plug",
+  "base_commit": "539575004a604a0df48b4e675f5cde77339ae8f3",
+  "base_ref": "HEAD",
+  "merged_at_start": null,
+  "behind_at_start": 0,
+  "integration_branch": "cart/ur-plug-0-1",
+  "integration_worktree": "C:\\Users\\estev\\.cwt\\rororo-ur-plug-ur-plug-0-1\\int",
+  "worktree_root": "C:\\Users\\estev\\.cwt\\rororo-ur-plug-ur-plug-0-1",
+  "builder_branch": "feat/0.1.0",
+  "uncommitted_at_start": [],
+  "started_at": "2026-12-15T21:34:32.280Z",
+  "items": [
+    {
+      "n": 1,
+      "slug": "scaffold",
+      "title": "scaffold",
+      "stop_class": "go",
+      "status": "merged",
+      "branch": "cart/ur-plug-0-1--01-scaffold",
+      "worktree": "",
+      "on": null,
+      "checks": [
+        {
+          "attempt": 1,
+          "command": "dotnet build Ur-Plug.csproj -c Release; dotnet test tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj -c Release -p:StandaloneTestsOnly=true",
+          "result": "pass"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "n": 2,
+      "slug": "readers",
+      "title": "readers",
+      "stop_class": "go",
+      "status": "merged",
+      "branch": "cart/ur-plug-0-1--02-readers",
+      "worktree": "",
+      "on": null,
+      "checks": [
+        {
+          "attempt": 1,
+          "command": "dotnet build Ur-Plug.csproj -c Release; dotnet test tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj -c Release -p:StandaloneTestsOnly=true",
+          "result": "pass"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "n": 3,
+      "slug": "words",
+      "title": "words",
+      "stop_class": "go",
+      "status": "merged",
+      "branch": "cart/ur-plug-0-1--03-words",
+      "worktree": "",
+      "on": null,
+      "checks": [
+        {
+          "attempt": 1,
+          "command": "standalone gate + ROROROBLOX_DIR full run (94/94)",
+          "result": "pass"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "n": 4,
+      "slug": "host-client",
+      "title": "host-client",
+      "stop_class": "go",
+      "status": "merged",
+      "branch": "cart/ur-plug-0-1--04-host-client",
+      "worktree": "",
+      "on": null,
+      "checks": [
+        {
+          "attempt": 1,
+          "command": "standalone gate (110/110)",
+          "result": "pass"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "n": 5,
+      "slug": "theming",
+      "title": "theming",
+      "stop_class": "go",
+      "status": "merged",
+      "branch": "cart/ur-plug-0-1--05-theming",
+      "worktree": "",
+      "on": null,
+      "checks": [
+        {
+          "attempt": 1,
+          "command": "standalone gate (127/127)",
+          "result": "pass"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "n": 6,
+      "slug": "store-window",
+      "title": "store-window",
+      "stop_class": "go",
+      "status": "merged",
+      "branch": "cart/ur-plug-0-1--06-store-window",
+      "worktree": "",
+      "on": null,
+      "checks": [
+        {
+          "attempt": 1,
+          "command": "standalone gate (177/177) + ROROROBLOX_DIR full run (178/178)",
+          "result": "pass"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "n": 7,
+      "slug": "release-docs",
+      "title": "release-docs",
+      "stop_class": "go",
+      "status": "merged",
+      "branch": "cart/ur-plug-0-1--07-release-docs",
+      "worktree": "",
+      "on": null,
+      "checks": [
+        {
+          "attempt": 1,
+          "command": "build-plugin.ps1 (hash match, 4 assets) + YAML parse + gate 177/177 + full 178/178",
+          "result": "pass"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "n": 8,
+      "slug": "catalog-row",
+      "title": "catalog-row",
+      "stop_class": "hold",
+      "status": "held",
+      "branch": "cart/ur-plug-0-1--08-catalog-row",
+      "worktree": "",
+      "on": null,
+      "checks": [],
+      "reason": "Built in ROROROblox worktree C:/Users/estev/.cwt/rrr-catrow on local branch cart/ur-plug-catalog-row (f52d6957); ROROROblox full suite passed 5129 unit + 29 harness. Merge only after rororo-ur-plug v0.1.0 is released, then run check-plugin-catalog-drift.ps1."
+    }
+  ]
+}

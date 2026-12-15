@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+- Lists the plugins in RoRoRo's catalog, one card each, with the plugin's own icon, name and description.
+- Shows each plugin's capabilities in RoRoRo's consent-sheet wording.
+- Installs through RoRoRo: the Install button calls RequestInstall, and RoRoRo shows its own consent sheet.
+- Follows the RoRoRo theme.
+- Asks for one capability, `host.commands.request-install`. Reads no accounts and launches nothing.
+- Reads only the catalog and each plugin's `manifest.json` and `icon.png` on GitHub. No cookies, nothing stored on disk.
