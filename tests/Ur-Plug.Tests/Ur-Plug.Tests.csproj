@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AssemblyName>Ur-Plug.Tests</AssemblyName>
+    <RootNamespace>Labs626.UrPlug.Tests</RootNamespace>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Ur-Plug.csproj" />
+  </ItemGroup>
+  <!-- Files under tests/Ur-Plug.Tests/HostIntegration/ need the sibling ROROROblox checkout.
+       CI's standalone run passes -p:StandaloneTestsOnly=true and compiles them out. -->
+  <ItemGroup Condition="'$(StandaloneTestsOnly)' == 'true'">
+    <Compile Remove="HostIntegration\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- VersionConsistencyTests and ManifestTests need the manifest next to the test binary. -->
+    <None Include="..\..\manifest.json">
+      <Link>manifest.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>
