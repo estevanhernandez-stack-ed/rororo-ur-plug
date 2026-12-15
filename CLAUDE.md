@@ -1,0 +1,28 @@
+# RoRoRo Ur Plug
+
+> **Persona:** inherits **The Architect** from `~/.claude/CLAUDE.md`. Nothing to re-establish.
+
+A first-party RoRoRo plugin: a storefront that lists RoRoRo's catalog and asks the host to install a plugin through RoRoRo's own consent sheet. WPF, .NET 10, distributed as a plugin release, not through the Store. Spec in `docs/spec.md`, scope in `docs/scope.md`.
+
+## Gotchas
+
+- **Build the csproj, never a .sln.** `dotnet build Ur-Plug.csproj -c Release`.
+- **Two test commands.** The gate: `dotnet test tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj -c Release -p:StandaloneTestsOnly=true`. The full run drops the flag and needs the host repo beside this one (`<parent>/rororo-ur-plug`, `<parent>/ROROROblox`).
+- **The parity test fails, never skips, without the host.** `CapabilityWordsParityTests` holds `CapabilityWords` to RoRoRo's resx. It finds `../ROROROblox`, or `ROROROBLOX_DIR`. CI's `host-integration` job exists so this never rots; do not drop it for speed.
+- **The contract comes from NuGet on purpose.** `ROROROblox.PluginContract` is a `PackageReference`, the path an outside plugin author takes. Do not turn it into a project reference.
+- **The four principles are fences, not preferences.** `FenceTests` holds them: no install, update or remove path of its own, catalog-only listing, no ratings or counts, one capability. A change that trips a fence is a scope decision, not a test fix.
+- **`RequestInstall` has no deadline, on purpose.** The host waits for a person at its consent sheet. A deadline would turn a slow click into a failure.
+- **Network rules.** Every client uses `UseCookies=false`, follows at most 5 redirects, and accepts only an `https` final address. Body caps: catalog 256 KB, manifest 64 KB, icon 512 KB. Read every body through `BodyReader`, never `ReadAsByteArrayAsync`. User-Agent is `RoRoRo-UrPlug/<version>`.
+- **`manifest.json` lists exactly one capability.** `ManifestTests` holds the list to `host.commands.request-install`.
+- **Version lives in two places.** The csproj `<Version>` and `manifest.json`. `VersionConsistencyTests` fails if they differ.
+- **Theme comes from the host.** No stock `MessageBox`; XAML brushes are `DynamicResource` only (`ThemeFenceTests`).
+
+## Release
+
+1. Date the CHANGELOG entry (`## 0.1.0 (unreleased)` becomes `## 0.1.0 (YYYY-MM-DD)`). The release workflow refuses "unreleased" on a full tag.
+2. Tag `vX.Y.Z` on main. `release.yml` checks the tag against `manifest.json`, runs both test suites, runs `build/build-plugin.ps1`, and attaches `manifest.json`, `manifest.sha256`, `plugin.zip` and `icon.png`.
+3. Add Ur Plug's row to RoRoRo's `docs/store/plugins-catalog.json`. That is a separate ROROROblox change and merges only after the release exists. Run `check-plugin-catalog-drift.ps1` before RoRoRo's next stamp.
+
+## Open before 0.1.0
+
+- `icon.png` is currently Ur Score's placeholder. Replace it before the 0.1.0 tag.
