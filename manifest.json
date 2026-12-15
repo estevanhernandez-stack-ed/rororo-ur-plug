@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "626labs.ur-plug",
+  "name": "RoRoRo Ur Plug",
+  "version": "0.1.0",
+  "contractVersion": "1.0",
+  "publisher": "626 Labs LLC",
+  "description": "Browse RoRoRo's plugins, see what each one asks for, and install through RoRoRo's own consent sheet. Ur Plug never installs anything itself.",
+  "capabilities": ["host.commands.request-install"],
+  "icon": "icon.png",
+  "autostartDefault": "off",
+  "minHostVersion": "1.45.0.0",
+  "entrypoint": "626labs.ur-plug.exe"
+}

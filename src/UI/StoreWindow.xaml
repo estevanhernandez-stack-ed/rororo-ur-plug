@@ -1,0 +1,10 @@
+<Window x:Class="Labs626.UrPlug.UI.StoreWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RoRoRo Ur Plug" Width="900" Height="640" MinWidth="560" MinHeight="420"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource WhiteBrush}">
+    <Grid>
+        <TextBlock Text="Plugins for RoRoRo" Margin="24" FontSize="20"
+                   Foreground="{DynamicResource WhiteBrush}" />
+    </Grid>
+</Window>
