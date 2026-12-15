@@ -25,7 +25,10 @@ public class ThemeServiceTests
             ["WhiteBrush"] = Sample.White, ["MutedBrush"] = Sample.MutedText, ["DividerBrush"] = Sample.Divider,
             ["RowBgBrush"] = Sample.RowBg, ["RowHoverBrush"] = Sample.RowHover, ["EdgeBrush"] = Sample.Edge,
         };
-        Assert.Equal(expected.Count, resources.Count);
+        // The lettered tile's gradient reads these two plain colours (a GradientStop cannot take a brush).
+        Assert.Equal(expected.Count + 2, resources.Count);
+        Assert.Equal(Of(Sample.Cyan), Assert.IsType<Color>(resources["CyanColor"]));
+        Assert.Equal(Of(Sample.Magenta), Assert.IsType<Color>(resources["MagentaColor"]));
         foreach (var (key, hex) in expected)
         {
             var brush = Assert.IsType<SolidColorBrush>(resources[key]);
