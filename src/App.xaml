@@ -3,16 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <ResourceDictionary>
-            <!-- Placeholder palette, painted before any host connection exists. The theming item
-                 replaces these with RoRoRo's live palette. Reference them with DynamicResource. -->
-            <SolidColorBrush x:Key="BgBrush" Color="#0F1F31" />
-            <SolidColorBrush x:Key="WhiteBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="CyanBrush" Color="#17D4FA" />
-            <SolidColorBrush x:Key="MagentaBrush" Color="#F22F89" />
-            <SolidColorBrush x:Key="MutedBrush" Color="#9AA8B8" />
-            <SolidColorBrush x:Key="RowBgBrush" Color="#15263A" />
-            <SolidColorBrush x:Key="EdgeBrush" Color="#6B7F92" />
-            <SolidColorBrush x:Key="DividerBrush" Color="#1F3149" />
+            <!-- Brushes are written by ThemeService.Start() at startup and replaced as RoRoRo's theme changes. -->
         </ResourceDictionary>
     </Application.Resources>
 </Application>

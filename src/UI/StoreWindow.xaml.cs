@@ -7,5 +7,6 @@ public partial class StoreWindow : Window
     public StoreWindow()
     {
         InitializeComponent();
+        Theming.ThemeService.Attach(this);
     }
 }
