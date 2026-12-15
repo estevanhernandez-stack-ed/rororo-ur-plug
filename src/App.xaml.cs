@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Threading;
 using System.Windows;
 
@@ -10,6 +11,9 @@ public partial class App : Application
 
     private Mutex? _instance;
     private bool _owns;
+    private Host.HostClient? _host;
+    private HttpClient? _http;
+    private IDisposable? _follow;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -28,13 +32,22 @@ public partial class App : Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         Theming.ThemeService.Start();
-        var window = new UI.StoreWindow();
+
+        _host = new Host.HostClient();
+        _http = Net.UrPlugHttp.CreateClient(Net.UrPlugHttp.CreateHandler());
+        var model = new UI.StoreViewModel(_host, _http, work => Dispatcher.InvokeAsync(work).Task.Unwrap());
+        _follow = Theming.ThemeService.Follow(_host);
+
+        var window = new UI.StoreWindow(model);
         MainWindow = window;
         window.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _follow?.Dispose();
+        _http?.Dispose();
+        _host?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2));
         if (_owns) _instance?.ReleaseMutex();
         _instance?.Dispose();
         base.OnExit(e);

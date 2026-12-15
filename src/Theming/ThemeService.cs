@@ -76,6 +76,11 @@ public static class ThemeService
         Replace(resources, "RowBgBrush", palette.RowBg);
         Replace(resources, "RowHoverBrush", palette.RowHover);
         Replace(resources, "EdgeBrush", palette.Edge);
+
+        // The lettered tile's gradient: a GradientStop colour cannot take a brush, so the same two
+        // colours are also published as plain Color values, and the XAML reads them with DynamicResource.
+        resources["CyanColor"] = (Color)ColorConverter.ConvertFromString(palette.Cyan);
+        resources["MagentaColor"] = (Color)ColorConverter.ConvertFromString(palette.Magenta);
     }
 
     /// <summary>Gives a window a title bar in the current palette, now if it has a handle, and again whenever it gets one.</summary>
