@@ -27,6 +27,7 @@ public partial class App : Application
 
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnMainWindowClose;
+        Theming.ThemeService.Start();
         var window = new UI.StoreWindow();
         MainWindow = window;
         window.Show();
