@@ -1,0 +1,110 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    # softprops/action-gh-release needs contents:write to publish the release.
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout rororo-ur-plug
+        uses: actions/checkout@v6
+        with:
+          path: rororo-ur-plug
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # The tag names the release, and manifest.json is what RoRoRo reads to decide what is
+      # installed and whether an update is newer. A tag pushed before the version bump
+      # publishes a zip that says it is the previous version.
+      #
+      # A prerelease suffix on the tag is allowed (vX.Y.Z-rcN while the manifest stays at
+      # X.Y.Z). Only tag runs are checked: a manual run from a branch has no tag.
+      - name: Check the tag against manifest.json
+        shell: pwsh
+        working-directory: rororo-ur-plug
+        run: |
+          if ($env:GITHUB_REF_TYPE -ne 'tag') {
+            Write-Host "::notice::Not a tag run ($env:GITHUB_REF). Skipped the tag and manifest version check."
+            exit 0
+          }
+          $version = (Get-Content manifest.json -Raw | ConvertFrom-Json).version
+          $tag = $env:GITHUB_REF_NAME
+          $expected = "v$version"
+          if ($tag -cne $expected -and -not $tag.StartsWith("$expected-", [StringComparison]::Ordinal)) {
+            Write-Host "::error::Tag '$tag' does not match manifest.json, which says version '$version'. Expected '$expected' or '$expected-<prerelease>'. Bump manifest.json and Ur-Plug.csproj, or move the tag."
+            exit 1
+          }
+          Write-Host "Tag '$tag' matches manifest.json version '$version'."
+
+          # A full release, not a release candidate, must have a dated changelog entry.
+          if ($tag -ceq $expected) {
+            $entry = Select-String -Path CHANGELOG.md -Pattern "^## $([regex]::Escape($version))(\s|$)" | Select-Object -First 1
+            if (-not $entry) {
+              Write-Host "::error::CHANGELOG.md has no '## $version' entry. Write it before tagging."
+              exit 1
+            }
+            if ($entry.Line -match 'unreleased') {
+              Write-Host "::error::CHANGELOG.md still says '$($entry.Line)'. Put the release date on it before tagging."
+              exit 1
+            }
+            Write-Host "CHANGELOG.md entry: $($entry.Line)"
+          }
+
+      # Two steps, so a red in the first is the plugin's own logic and a red in the second
+      # is the plugin against the host. A red one stops the release before anything is built.
+      - name: Test (standalone units)
+        working-directory: rororo-ur-plug
+        run: >-
+          dotnet test tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj
+          -p:StandaloneTestsOnly=true
+          -c Release
+          --nologo
+
+      # Builds against the host's main branch. If it is red because the host changed
+      # something the test stands in for, fix the stand-in; do not remove this step.
+      - name: Checkout host (sibling layout the test project expects)
+        uses: actions/checkout@v6
+        with:
+          repository: estevanhernandez-stack-ed/ROROROblox
+          path: ROROROblox
+
+      - name: Test (with the real host)
+        working-directory: rororo-ur-plug
+        run: >-
+          dotnet test tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj
+          -c Release
+          --nologo
+
+      - name: Build plugin artifacts
+        shell: pwsh
+        working-directory: rororo-ur-plug
+        run: ./build/build-plugin.ps1
+
+      - name: Show artifacts
+        shell: pwsh
+        working-directory: rororo-ur-plug
+        run: |
+          Get-ChildItem artifacts -File
+          Get-Content artifacts/manifest.sha256
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            rororo-ur-plug/artifacts/manifest.json
+            rororo-ur-plug/artifacts/manifest.sha256
+            rororo-ur-plug/artifacts/plugin.zip
+            rororo-ur-plug/artifacts/icon.png
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') }}

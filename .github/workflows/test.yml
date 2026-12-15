@@ -1,0 +1,73 @@
+name: test
+
+# Two jobs.
+#
+# `unit-tests` runs with StandaloneTestsOnly=true, which drops the tests that need the
+# sibling ROROROblox checkout. Fast, self-contained, gates every PR.
+#
+# `host-integration` checks the host repo out beside this one and runs the whole test
+# project without the flag. CapabilityWordsParityTests holds the capability wording to
+# RoRoRo's own resx and finds it at ../ROROROblox. A test the pipeline never runs stops
+# being true, so this job must stay.
+#
+# The daily schedule catches host changes while this repo is quiet. GitHub turns scheduled
+# workflows off after 60 days without repository activity; run this by hand
+# (workflow_dispatch) before trusting an old green badge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # 11:43 UTC daily. Off the top of the hour, when scheduled runs queue worst.
+    - cron: '43 11 * * *'
+
+jobs:
+  unit-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj -p:StandaloneTestsOnly=true
+
+      - name: Test (standalone units)
+        run: >-
+          dotnet test tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj
+          -p:StandaloneTestsOnly=true
+          -c Release
+          --no-restore
+          --nologo
+
+  host-integration:
+    # Proves the plugin's capability wording still matches the host it ships against.
+    runs-on: windows-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v6
+        with:
+          path: rororo-ur-plug
+
+      - name: Checkout host (sibling layout the parity test expects)
+        uses: actions/checkout@v6
+        with:
+          repository: estevanhernandez-stack-ed/ROROROblox
+          path: ROROROblox
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test (with the real host)
+        working-directory: rororo-ur-plug
+        run: >-
+          dotnet test tests/Ur-Plug.Tests/Ur-Plug.Tests.csproj
+          -c Release
+          --nologo
