@@ -23,6 +23,6 @@ A first-party RoRoRo plugin: a storefront that lists RoRoRo's catalog and asks t
 2. Tag `vX.Y.Z` on main. `release.yml` checks the tag against `manifest.json`, runs both test suites, runs `build/build-plugin.ps1`, and attaches `manifest.json`, `manifest.sha256`, `plugin.zip` and `icon.png`.
 3. Add Ur Plug's row to RoRoRo's `docs/store/plugins-catalog.json`. That is a separate ROROROblox change and merges only after the release exists. Run `check-plugin-catalog-drift.ps1` before RoRoRo's next stamp.
 
-## Open before 0.1.0
+## Icon
 
-- `icon.png` is currently Ur Score's placeholder. Replace it before the 0.1.0 tag.
+- `icon.png` and `icon.ico` come from `build/make-icon.py` (the plugin family shape: navy tile, isometric slab, one white glyph). Edit the script and rerun it; never edit the PNG by hand. Every colour is a constant at the top, so a themed variant is a palette swap.
