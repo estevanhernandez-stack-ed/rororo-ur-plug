@@ -9,7 +9,8 @@ internal sealed class FakeHost : IHostClient
 {
     public HostState State { get; set; } = HostState.Connected;
     public HostState StateAfterConnect { get; set; } = HostState.Connected;
-    public string? HostVersion => "1.45.0.0";
+    public string? HostVersion { get; set; } = "1.45.0.0";
+    public string? VersionAfterConnect { get; set; }
     public string? RefuseReason => null;
     public int ConnectCalls { get; private set; }
     public List<string> Requests { get; } = new();
@@ -32,6 +33,7 @@ internal sealed class FakeHost : IHostClient
     {
         ConnectCalls++;
         State = StateAfterConnect;
+        if (VersionAfterConnect is not null) HostVersion = VersionAfterConnect;
         return Task.CompletedTask;
     }
 

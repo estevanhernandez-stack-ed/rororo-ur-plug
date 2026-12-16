@@ -33,6 +33,11 @@ public partial class StoreWindow : Window
             Focus();
             await model.LoadAsync(CancellationToken.None);
         };
+        // Family icons follow the theme: repaint them now and on every palette RoRoRo sends.
+        void Repaint(Theming.HostPalette palette) => _ = model.ApplyPaletteAsync(palette);
+        Theming.ThemeService.Applied += Repaint;
+        Repaint(Theming.ThemeService.Current);
         Closing += (_, _) => _model.Shutdown();
+        Closed += (_, _) => Theming.ThemeService.Applied -= Repaint;
     }
 }

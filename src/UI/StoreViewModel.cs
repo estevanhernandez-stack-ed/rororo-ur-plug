@@ -7,6 +7,7 @@ using Grpc.Core;
 using Labs626.UrPlug.Catalog;
 using Labs626.UrPlug.Host;
 using Labs626.UrPlug.Net;
+using Labs626.UrPlug.Theming;
 using Labs626.UrPlug.Words;
 
 namespace Labs626.UrPlug.UI;
@@ -28,8 +29,11 @@ public sealed class StoreViewModel : INotifyPropertyChanged
     private readonly HttpClient _http;
     private readonly Func<Func<Task>, Task> _ui;
     private readonly Func<byte[], ImageSource?> _decodeIcon;
+    private readonly ILinkOpener? _opener;
     private readonly CancellationTokenSource _shutdown = new();
 
+    private HostPalette _palette = HostPalette.Brand;
+    private int _paletteVersion;
     private CancellationTokenSource? _load;
     private int _generation;
     private Phase _phase = Phase.Loading;
@@ -40,13 +44,15 @@ public sealed class StoreViewModel : INotifyPropertyChanged
 
     /// <param name="ui">Runs work on the UI thread. Tests pass <c>f =&gt; f()</c>.</param>
     /// <param name="decodeIcon">PNG bytes to a frozen image, or null. Defaults to the real decoder.</param>
+    /// <param name="opener">Opens a card's Source link. Null means no card shows one.</param>
     public StoreViewModel(IHostClient host, HttpClient http, Func<Func<Task>, Task> ui,
-        Func<byte[], ImageSource?>? decodeIcon = null)
+        Func<byte[], ImageSource?>? decodeIcon = null, ILinkOpener? opener = null)
     {
         _host = host;
         _http = http;
         _ui = ui;
         _decodeIcon = decodeIcon ?? IconDecoder.Decode;
+        _opener = opener;
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
     }
 
@@ -133,7 +139,7 @@ public sealed class StoreViewModel : INotifyPropertyChanged
                     _skipped = read.Skipped;
                     foreach (var entry in read.Entries)
                     {
-                        var card = new CardViewModel(entry, InstallAsync, CanInstall);
+                        var card = new CardViewModel(entry, InstallAsync, CanInstall, _opener);
                         cards.Add(card);
                         Cards.Add(card);
                     }
@@ -256,11 +262,38 @@ public sealed class StoreViewModel : INotifyPropertyChanged
             // R3.2: no icon means the lettered tile.
         }
 
-        if (image is not null) await Ui(() => card.Icon = image);
+        if (image is null) return;
+
+        var palette = _palette;
+        var shown = await Task.Run(() => IconRecolor.Recolor(image, palette));
+        await Ui(() =>
+        {
+            card.OriginalIcon = image;
+            // A palette that arrived while this was working repaints the card itself.
+            card.Icon = ReferenceEquals(palette, _palette) ? shown : IconRecolor.Recolor(image, _palette);
+        });
+    }
+
+    /// <summary>
+    /// Repaints every card's icon for a new palette. The recolour runs off the UI thread; a newer palette
+    /// makes an older result drop. Call on the UI thread.
+    /// </summary>
+    public async Task ApplyPaletteAsync(HostPalette palette)
+    {
+        _palette = palette;
+        var version = ++_paletteVersion;
+        var cards = Cards.Where(c => c.OriginalIcon is not null).ToList();
+        var shown = await Task.Run(() => cards.Select(c => IconRecolor.Recolor(c.OriginalIcon!, palette)).ToList());
+        if (version != _paletteVersion) return;
+
+        await Ui(() =>
+        {
+            for (var i = 0; i < cards.Count; i++) cards[i].Icon = shown[i];
+        });
     }
 
     private bool CanInstall(CardViewModel card)
-        => _host.State == HostState.Connected && !_requestOpen && !card.IdMismatch;
+        => _host.State == HostState.Connected && !_requestOpen && !card.IdMismatch && !card.HasNeedsNewer;
 
     private async Task InstallAsync(CardViewModel card)
     {
@@ -314,7 +347,11 @@ public sealed class StoreViewModel : INotifyPropertyChanged
 
     private void RaiseAllInstall()
     {
-        foreach (var card in Cards) card.RaiseInstallChanged();
+        foreach (var card in Cards)
+        {
+            card.NeedsNewerLine = HostVersionGate.Line(card.Entry.MinHostVersion, _host.State == HostState.Connected ? _host.HostVersion : null);
+            card.RaiseInstallChanged();
+        }
     }
 
     /// <summary>
