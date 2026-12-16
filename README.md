@@ -34,7 +34,7 @@ One capability, `host.commands.request-install`. RoRoRo's consent sheet words it
 ## What it reads over the network
 
 - The plugin catalog from RoRoRo's latest release.
-- Each listed plugin's `manifest.json` and `icon.png` on GitHub.
+- Each listed plugin's `manifest.json` and `icon.png` on GitHub. When a release has no `icon.png`, the repo's own `icon.png` from raw.githubusercontent.com.
 
 It sends no cookies and nothing about your accounts. It stores nothing on disk.
 

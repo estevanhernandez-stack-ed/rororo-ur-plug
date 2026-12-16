@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "626labs.ur-plug",
   "name": "RoRoRo Ur Plug",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "contractVersion": "1.0",
   "publisher": "626 Labs LLC",
   "description": "Browse RoRoRo's plugins, see what each one asks for, and install through RoRoRo's own consent sheet. Ur Plug never installs anything itself.",
