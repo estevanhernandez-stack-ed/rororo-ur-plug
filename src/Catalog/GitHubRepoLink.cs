@@ -44,6 +44,27 @@ public static class GitHubRepoLink
         return new Uri($"https://github.com/{owner}/{repo}");
     }
 
+    /// <summary>
+    /// True only for a repo page <see cref="RepoUrl"/> could have built: <c>https://github.com/{owner}/{repo}</c>
+    /// with safe segments and nothing else. The system opener checks this before it hands anything to the shell.
+    /// </summary>
+    public static bool IsRepoPage(Uri url)
+    {
+        if (!url.IsAbsoluteUri
+            || url.Scheme != Uri.UriSchemeHttps
+            || !string.Equals(url.Host, "github.com", StringComparison.OrdinalIgnoreCase)
+            || url.Query.Length > 0
+            || url.Fragment.Length > 0
+            || url.UserInfo.Length > 0
+            || !url.IsDefaultPort)
+        {
+            return false;
+        }
+
+        var parts = url.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 2 && IsSafeSegment(parts[0]) && IsSafeSegment(parts[1]);
+    }
+
     private static bool IsSafeSegment(string s)
     {
         if (s.Length == 0 || s is "." or "..") return false;

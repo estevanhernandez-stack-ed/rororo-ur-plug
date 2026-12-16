@@ -80,4 +80,19 @@ public class SourceLinkTests
         var card = new CardViewModel(Entry("https://github.com/o/r/releases/latest/"), _ => Task.CompletedTask, _ => true);
         Assert.False(card.HasSource);
     }
+
+    [Theory]
+    [InlineData("https://github.com/626labs/ur-one", true)]
+    [InlineData("https://GitHub.com/a.b/c_d-e", true)]
+    [InlineData("https://github.com/o/r/releases/latest/download/plugin.zip", false)]
+    [InlineData("https://github.com/o", false)]
+    [InlineData("https://github.com/o/r?x=1", false)]
+    [InlineData("https://github.com/o/r#top", false)]
+    [InlineData("https://evil.com@github.com/o/r", false)]
+    [InlineData("https://github.com:8443/o/r", false)]
+    [InlineData("http://github.com/o/r", false)]
+    [InlineData("https://github.com.evil.com/o/r", false)]
+    [InlineData("file:///C:/Windows/System32/cmd.exe", false)]
+    public void The_system_opener_accepts_only_a_repo_page(string url, bool expected)
+        => Assert.Equal(expected, GitHubRepoLink.IsRepoPage(new Uri(url)));
 }
