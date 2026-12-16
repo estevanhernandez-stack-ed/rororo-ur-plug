@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.1 (2026-12-15)
 
 - Shows each plugin's icon from its repo when the release has none, so cards no longer fall back to a lettered tile.
 - Opens the list at the top.
