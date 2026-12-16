@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-15)
 
 - Lists the plugins in RoRoRo's catalog, one card each, with the plugin's own icon, name and description.
 - Shows each plugin's capabilities in RoRoRo's consent-sheet wording.
