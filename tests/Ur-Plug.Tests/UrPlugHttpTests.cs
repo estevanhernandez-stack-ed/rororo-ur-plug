@@ -25,7 +25,7 @@ public class UrPlugHttpTests
         Assert.Equal(TimeSpan.FromSeconds(20), http.Timeout);
         var v = typeof(UrPlugHttp).Assembly.GetName().Version!;
         Assert.Equal($"RoRoRo-UrPlug/{v.Major}.{v.Minor}.{v.Build}", http.DefaultRequestHeaders.UserAgent.ToString());
-        Assert.Equal("RoRoRo-UrPlug/0.1.1", http.DefaultRequestHeaders.UserAgent.ToString());
+        Assert.Equal("RoRoRo-UrPlug/0.2.0", http.DefaultRequestHeaders.UserAgent.ToString());
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class UrPlugHttpTests
         });
         using var http = UrPlugHttp.CreateClient(stub);
         await UrPlugHttp.GetCappedAsync(http, Target, 10, CancellationToken.None);
-        Assert.Equal("RoRoRo-UrPlug/0.1.1", seen);
+        Assert.Equal("RoRoRo-UrPlug/0.2.0", seen);
     }
 
     [Fact]
