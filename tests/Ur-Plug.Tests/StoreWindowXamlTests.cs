@@ -2,6 +2,7 @@ using System.IO;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
 using System.Windows.Media;
 using Labs626.UrPlug.Catalog;
@@ -59,20 +60,25 @@ public class StoreWindowXamlTests
     }
 
     [Fact]
-    public void The_button_style_in_App_xaml_parses()
+    public void The_styles_in_App_xaml_parse_with_a_button_and_a_scrollbar_style()
     {
         var path = Path.Combine(RepoRoot(), "src", "App.xaml");
         var text = File.ReadAllText(path);
         var start = text.IndexOf("<Style ", StringComparison.Ordinal);
         var end = text.LastIndexOf("</Style>", StringComparison.Ordinal) + "</Style>".Length;
-        Assert.True(start > 0 && end > start, "Could not find the button style in App.xaml.");
+        Assert.True(start > 0 && end > start, "Could not find the styles in App.xaml.");
         var xaml = "<ResourceDictionary xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" "
                  + "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">" + text[start..end] + "</ResourceDictionary>";
 
         OnSta(() =>
         {
             var dictionary = (ResourceDictionary)XamlReader.Parse(xaml);
-            Assert.Single(dictionary.Values.OfType<Style>());
+            var styles = dictionary.Values.OfType<Style>().ToList();
+            Assert.Contains(styles, s => s.TargetType == typeof(Button));
+            var scroll = Assert.Single(styles, s => s.TargetType == typeof(ScrollBar));
+            Assert.Contains(scroll.Setters.OfType<Setter>(), s => s.Property == FrameworkElement.WidthProperty && (double)s.Value == 10);
+            // The implicit style carries a template, so it replaces the light Windows look.
+            Assert.Contains(scroll.Setters.OfType<Setter>(), s => s.Property == Control.TemplateProperty);
         });
     }
 

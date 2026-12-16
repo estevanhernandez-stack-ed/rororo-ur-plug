@@ -71,6 +71,80 @@ public class IconProbeTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => IconProbe.FetchAsync(http, Base, cts.Token));
     }
 
+
+    private const string Gh = "https://github.com/626Labs-Org/some-plugin/releases/latest/download/";
+    private const string RawUrl = "https://raw.githubusercontent.com/626Labs-Org/some-plugin/HEAD/icon.png";
+
+    private static StubHandler ReleaseFailsRawAnswers(byte[] raw) => new(req =>
+        req.RequestUri!.Host == "raw.githubusercontent.com"
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(raw) }
+            : new HttpResponseMessage(HttpStatusCode.NotFound));
+
+    [Fact]
+    public async Task A_release_asset_that_works_makes_no_second_request()
+    {
+        var stub = StubHandler.Bytes(Png(64));
+        using var http = UrPlugHttp.CreateClient(stub);
+        Assert.NotNull(await IconProbe.FetchAsync(http, new Uri(Gh), CancellationToken.None));
+        Assert.Single(stub.Requests);
+    }
+
+    [Fact]
+    public async Task A_release_404_falls_back_to_the_repo_icon()
+    {
+        var stub = ReleaseFailsRawAnswers(Png(32));
+        using var http = UrPlugHttp.CreateClient(stub);
+        var icon = await IconProbe.FetchAsync(http, new Uri(Gh), CancellationToken.None);
+        Assert.Equal(32, icon!.Length);
+        Assert.Equal(2, stub.Requests.Count);
+        Assert.Equal(Gh + "icon.png", stub.Requests[0].AbsoluteUri);
+        Assert.Equal(RawUrl, stub.Requests[1].AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task Both_reads_failing_gives_null()
+    {
+        using var http = UrPlugHttp.CreateClient(StubHandler.Bytes(Png(64), HttpStatusCode.NotFound));
+        Assert.Null(await IconProbe.FetchAsync(http, new Uri(Gh), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_host_that_is_not_github_makes_one_request_only()
+    {
+        var stub = StubHandler.Bytes(Png(64), HttpStatusCode.NotFound);
+        using var http = UrPlugHttp.CreateClient(stub);
+        Assert.Null(await IconProbe.FetchAsync(http, new Uri("https://example.test/o/r/releases/latest/download/"), CancellationToken.None));
+        Assert.Single(stub.Requests);
+    }
+
+    [Theory]
+    [InlineData("https://github.com/o/r/blob/main/")]
+    [InlineData("https://github.com/o/")]
+    [InlineData("https://github.com.evil.test/o/r/releases/x/")]
+    [InlineData("https://github.com/o%20x/r/releases/x/")]
+    [InlineData("https://github.com/o/r%2Fx/releases/x/")]
+    [InlineData("https://github.com/../r/releases/x/")]
+    public async Task An_odd_install_url_gets_no_fallback(string url)
+    {
+        var stub = StubHandler.Bytes(Png(64), HttpStatusCode.NotFound);
+        using var http = UrPlugHttp.CreateClient(stub);
+        Assert.Null(await IconProbe.FetchAsync(http, new Uri(url), CancellationToken.None));
+        Assert.DoesNotContain(stub.Requests, r => r.Host == "raw.githubusercontent.com");
+    }
+
+    [Fact]
+    public void The_github_host_matches_without_regard_to_case()
+    {
+        Assert.Equal(RawUrl, IconProbe.RepoIconUrl(new Uri("https://GitHub.com/626Labs-Org/some-plugin/releases/latest/download/"))!.AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task A_repo_icon_that_is_not_a_png_gives_null()
+    {
+        using var http = UrPlugHttp.CreateClient(ReleaseFailsRawAnswers(System.Text.Encoding.UTF8.GetBytes("<html>no</html>")));
+        Assert.Null(await IconProbe.FetchAsync(http, new Uri(Gh), CancellationToken.None));
+    }
+
     [Fact]
     public void IsPng_checks_the_signature()
     {

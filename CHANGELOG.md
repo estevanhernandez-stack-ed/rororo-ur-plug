@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- Shows each plugin's icon from its repo when the release has none, so cards no longer fall back to a lettered tile.
+- Opens the list at the top.
+- Draws a slim scrollbar in the RoRoRo theme.
+
 ## 0.1.0 (2026-12-15)
 
 - Lists the plugins in RoRoRo's catalog, one card each, with the plugin's own icon, name and description.

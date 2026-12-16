@@ -99,6 +99,8 @@ public static class LetterTile
 }
 ```
 
+`IconProbe` reads `<installUrl>icon.png` first. When that fails and the install URL is `https://github.com/<owner>/<repo>/releases/...` (host exactly `github.com`, case-insensitive; owner and repo are the first two path segments, the third is `releases`), it reads `https://raw.githubusercontent.com/<owner>/<repo>/HEAD/icon.png` through the same capped https GET (512 KB, PNG signature). Owner and repo may hold only letters, digits, `-`, `_` and `.`; the Uri is built from those segments, never from escaped text, and any other segment or URL shape gets no fallback.
+
 Manifest `capabilities` entries that are not strings are skipped. Manifests and icons load in parallel, at most 4 at a time, after the catalog. A card whose manifest id differs from its row id gets R2.4.
 
 ## Words (R2.2, R4.3)

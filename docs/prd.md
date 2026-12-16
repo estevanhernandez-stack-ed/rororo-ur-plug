@@ -32,7 +32,7 @@ Each requirement has acceptance criteria that a test or a named check can prove.
 
 ### R3. Icons
 
-- **R3.1** Ur Plug reads `<installUrl>icon.png`. A PNG at or under the size cap is shown on the card.
+- **R3.1** Ur Plug reads `<installUrl>icon.png`. A PNG at or under the size cap is shown on the card. When that read fails for any reason and the install URL is `https://github.com/<owner>/<repo>/releases/...`, it reads the repo's own `icon.png` from `https://raw.githubusercontent.com/<owner>/<repo>/HEAD/icon.png` through the same capped read. Any other install URL gets no fallback.
 - **R3.2** With no icon (404, not a PNG, too big, no network), the card shows a lettered tile: the first letter of the name after "RoRoRo " and "Ur ", on the theme's cyan-to-magenta pair.
 
 ### R4. Install through RoRoRo
