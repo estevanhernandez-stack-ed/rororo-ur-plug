@@ -260,7 +260,7 @@ public sealed class StoreViewModel : INotifyPropertyChanged
     }
 
     private bool CanInstall(CardViewModel card)
-        => _host.State == HostState.Connected && !_requestOpen && !card.IdMismatch;
+        => _host.State == HostState.Connected && !_requestOpen && !card.IdMismatch && !card.HasNeedsNewer;
 
     private async Task InstallAsync(CardViewModel card)
     {
@@ -314,7 +314,11 @@ public sealed class StoreViewModel : INotifyPropertyChanged
 
     private void RaiseAllInstall()
     {
-        foreach (var card in Cards) card.RaiseInstallChanged();
+        foreach (var card in Cards)
+        {
+            card.NeedsNewerLine = HostVersionGate.Line(card.Entry.MinHostVersion, _host.State == HostState.Connected ? _host.HostVersion : null);
+            card.RaiseInstallChanged();
+        }
     }
 
     /// <summary>
