@@ -29,6 +29,7 @@ public sealed class StoreViewModel : INotifyPropertyChanged
     private readonly HttpClient _http;
     private readonly Func<Func<Task>, Task> _ui;
     private readonly Func<byte[], ImageSource?> _decodeIcon;
+    private readonly ILinkOpener? _opener;
     private readonly CancellationTokenSource _shutdown = new();
 
     private HostPalette _palette = HostPalette.Brand;
@@ -43,13 +44,15 @@ public sealed class StoreViewModel : INotifyPropertyChanged
 
     /// <param name="ui">Runs work on the UI thread. Tests pass <c>f =&gt; f()</c>.</param>
     /// <param name="decodeIcon">PNG bytes to a frozen image, or null. Defaults to the real decoder.</param>
+    /// <param name="opener">Opens a card's Source link. Null means no card shows one.</param>
     public StoreViewModel(IHostClient host, HttpClient http, Func<Func<Task>, Task> ui,
-        Func<byte[], ImageSource?>? decodeIcon = null)
+        Func<byte[], ImageSource?>? decodeIcon = null, ILinkOpener? opener = null)
     {
         _host = host;
         _http = http;
         _ui = ui;
         _decodeIcon = decodeIcon ?? IconDecoder.Decode;
+        _opener = opener;
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
     }
 
@@ -136,7 +139,7 @@ public sealed class StoreViewModel : INotifyPropertyChanged
                     _skipped = read.Skipped;
                     foreach (var entry in read.Entries)
                     {
-                        var card = new CardViewModel(entry, InstallAsync, CanInstall);
+                        var card = new CardViewModel(entry, InstallAsync, CanInstall, _opener);
                         cards.Add(card);
                         Cards.Add(card);
                     }

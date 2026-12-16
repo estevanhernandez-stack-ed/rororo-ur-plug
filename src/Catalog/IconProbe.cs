@@ -28,29 +28,9 @@ public static class IconProbe
     /// </summary>
     public static Uri? RepoIconUrl(Uri installUrl)
     {
-        if (!installUrl.IsAbsoluteUri
-            || installUrl.Scheme != Uri.UriSchemeHttps
-            || !string.Equals(installUrl.Host, "github.com", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
+        if (!GitHubRepoLink.TryParse(installUrl, out var owner, out var repo)) return null;
 
-        var parts = installUrl.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length < 3 || parts[2] != "releases") return null;
-        if (!IsSafeSegment(parts[0]) || !IsSafeSegment(parts[1])) return null;
-
-        return new Uri($"https://raw.githubusercontent.com/{parts[0]}/{parts[1]}/HEAD/icon.png");
-    }
-
-    private static bool IsSafeSegment(string s)
-    {
-        if (s.Length == 0 || s is "." or "..") return false;
-        foreach (var c in s)
-        {
-            var ok = c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_' or '.';
-            if (!ok) return false;
-        }
-        return true;
+        return new Uri($"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/icon.png");
     }
 
     private static async Task<byte[]?> TryReadAsync(HttpClient http, Uri url, CancellationToken ct)
