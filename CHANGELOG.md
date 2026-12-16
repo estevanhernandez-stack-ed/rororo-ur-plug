@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-16)
 
 - A card now says when a plugin needs a newer RoRoRo than the one you run ("Needs RoRoRo 1.46 or newer. You have 1.45."), and its Install is off until you update. Nothing changes when Ur Plug cannot tell RoRoRo's version.
 - The 626 Labs plugin icons on the cards follow RoRoRo's theme: the tile, the sides and the accents take the theme's colours; the white glyph stays. Icons from other publishers are shown as they came.
