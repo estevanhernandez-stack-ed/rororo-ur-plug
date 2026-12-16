@@ -26,6 +26,9 @@ public static class ThemeService
     /// <summary>What is on screen now. UI thread only.</summary>
     public static HostPalette Current { get; private set; } = HostPalette.Brand;
 
+    /// <summary>Raised on the UI thread after every paint, so things drawn from pixels can repaint too.</summary>
+    public static event Action<HostPalette>? Applied;
+
     /// <summary>Paints the fallback palette. Call once at startup, before the first window.</summary>
     public static void Start() => Apply(HostPalette.Brand);
 
@@ -59,6 +62,8 @@ public static class ThemeService
         {
             PaintTitleBar(window);
         }
+
+        Applied?.Invoke(palette);
     }
 
     /// <summary>
