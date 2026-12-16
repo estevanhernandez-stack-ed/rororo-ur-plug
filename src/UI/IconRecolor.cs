@@ -65,6 +65,18 @@ public static class IconRecolor
         return FindRoles(pixels) is not null;
     }
 
+    /// <summary>The icon's own cyan, teal and magenta side colours. Tests read this.</summary>
+    internal static IReadOnlyList<(int R, int G, int B)> SideColours(ImageSource source)
+    {
+        var bitmap = (BitmapSource)source;
+        var converted = bitmap.Format == PixelFormats.Bgra32 ? bitmap : new FormatConvertedBitmap(bitmap, PixelFormats.Bgra32, null, 0);
+        var stride = converted.PixelWidth * 4;
+        var pixels = new byte[stride * converted.PixelHeight];
+        converted.CopyPixels(pixels, stride, 0);
+        return (FindRoles(pixels) ?? [])
+            .Where(r => r.Kind is Kind.Cyan or Kind.Magenta).Select(r => (r.R, r.G, r.B)).ToList();
+    }
+
     /// <summary>Recoloured BGRA32 pixels, or null when the pixels are not a family icon. Alpha is never touched.</summary>
     internal static byte[]? RecolorPixels(byte[] bgra, HostPalette palette)
     {
@@ -72,6 +84,7 @@ public static class IconRecolor
         if (roles is null) return null;
 
         var shifts = roles.Select(r => ShiftFor(r, palette)).ToArray();
+        var hueShifts = new HueShifts(palette);
         var output = (byte[])bgra.Clone();
         var cache = new Dictionary<int, (double R, double G, double B)>();
 
@@ -82,7 +95,7 @@ public static class IconRecolor
             var key = r << 16 | g << 8 | b;
             if (!cache.TryGetValue(key, out var shift))
             {
-                shift = ShiftAt(r, g, b, roles, shifts);
+                shift = ShiftAt(r, g, b, roles, shifts, hueShifts);
                 cache[key] = shift;
             }
 
@@ -94,12 +107,16 @@ public static class IconRecolor
         return output;
     }
 
-    private static (double R, double G, double B) ShiftAt(int r, int g, int b, Role[] roles, (double R, double G, double B)[] shifts)
+    private static (double R, double G, double B) ShiftAt(int r, int g, int b, Role[] roles, (double R, double G, double B)[] shifts, HueShifts hueShifts)
     {
         for (var i = 0; i < roles.Length; i++)
         {
             if (roles[i].R == r && roles[i].G == g && roles[i].B == b) return shifts[i];
         }
+
+        // The bright rim round the top face and the accents inside the glyph are saturated cyan, magenta or
+        // the purple between them, and are not role colours. They follow the palette by hue.
+        if (hueShifts.For(r, g, b) is { } byHue) return byHue;
 
         var best = double.MaxValue;
         var bestShift = (R: 0.0, G: 0.0, B: 0.0);
@@ -119,6 +136,39 @@ public static class IconRecolor
 
         // Far from every pair of roles: not part of the drawing's palette, so leave it alone.
         return best > MaxDistance ? (0, 0, 0) : bestShift;
+    }
+
+    /// <summary>
+    /// Shifts for any saturated pixel by hue: cyan and teal follow Cyan, magenta follows Magenta, the
+    /// purple between them blends the two by hue position, and a light pixel fades out so the glyph's
+    /// anti-aliased edge stays near-white. Brand shifts are zero, so Brand in is Brand out.
+    /// </summary>
+    private sealed class HueShifts(HostPalette palette)
+    {
+        private const double CyanEnd = 215, MagentaStart = 295, SaturationFloor = 0.45;
+        private readonly HostPalette _brand = HostPalette.Brand;
+
+        public (double R, double G, double B)? For(int r, int g, int b)
+        {
+            var (h, s, l) = Hsl(r << 16 | g << 8 | b);
+            if (s < SaturationFloor || l <= 0.2 || l >= 0.9 || h < 150 || h > 360) return null;
+
+            var cyan = Scaled(palette.Cyan, _brand.Cyan, r, g, b);
+            var magenta = Scaled(palette.Magenta, _brand.Magenta, r, g, b);
+            var w = h <= CyanEnd ? 0 : h >= MagentaStart ? 1 : (h - CyanEnd) / (MagentaStart - CyanEnd);
+            var fade = l <= 0.7 ? 1 : (0.9 - l) / 0.2;
+            return (
+                (cyan.R + (magenta.R - cyan.R) * w) * fade,
+                (cyan.G + (magenta.G - cyan.G) * w) * fade,
+                (cyan.B + (magenta.B - cyan.B) * w) * fade);
+        }
+
+        private static (double R, double G, double B) Scaled(string to, string from, int r, int g, int b)
+        {
+            var (br, bg, bb) = Parse(from);
+            var k = Math.Clamp(Luma(r, g, b) / Luma(br, bg, bb), 0.2, 1.2);
+            return Difference(to, from, k);
+        }
     }
 
     private static (double Distance, double T) DistanceToSegment(int r, int g, int b, Role a, Role c)

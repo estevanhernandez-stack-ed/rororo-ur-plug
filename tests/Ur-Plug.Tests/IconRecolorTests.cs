@@ -128,6 +128,36 @@ public class IconRecolorTests(ITestOutputHelper output)
         Assert.True(moved > before.Length / 4 / 2, "most of the icon repainted");
     }
 
+    // Under another palette no pixel may stay a brand accent. Zero is not reachable in principle: an
+    // anti-aliased pixel between a recoloured side and the white glyph can land near an accent by chance,
+    // so the bound is under 0.2% of opaque pixels. Measured on the five fixtures it is 0 or close to it.
+    [Theory]
+    [MemberData(nameof(Family))]
+    public void Under_a_different_palette_no_brand_accent_is_left(string name)
+    {
+        var input = Load(name);
+        var accents = new List<(int R, int G, int B)> { (0x17, 0xD4, 0xFA), (0x12, 0xA0, 0xC4), (0xF2, 0x2F, 0x89), (0xB8, 0x1F, 0x66) };
+        accents.AddRange(IconRecolor.SideColours(input));
+
+        var after = Pixels(IconRecolor.Recolor(input, Other));
+        var before = Pixels(input);
+        var opaque = 0;
+        var left = 0;
+        for (var i = 0; i < after.Length; i += 4)
+        {
+            if (before[i + 3] < 250) continue;
+            opaque++;
+            foreach (var (r, g, b) in accents)
+            {
+                double dr = after[i + 2] - r, dg = after[i + 1] - g, db = after[i] - b;
+                if (dr * dr + dg * dg + db * db <= 60 * 60) { left++; break; }
+            }
+        }
+
+        output.WriteLine($"{name}: {left} of {opaque} opaque pixels left within 60 of a brand accent");
+        Assert.True(left <= opaque * 0.002, $"{left} of {opaque}");
+    }
+
     [Theory]
     [MemberData(nameof(Family))]
     public void Alpha_is_unchanged_everywhere(string name)
