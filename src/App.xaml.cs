@@ -35,7 +35,8 @@ public partial class App : Application
 
         _host = new Host.HostClient();
         _http = Net.UrPlugHttp.CreateClient(Net.UrPlugHttp.CreateHandler());
-        var model = new UI.StoreViewModel(_host, _http, work => Dispatcher.InvokeAsync(work).Task.Unwrap());
+        var model = new UI.StoreViewModel(_host, _http, work => Dispatcher.InvokeAsync(work).Task.Unwrap(),
+            opener: new UI.SystemLinkOpener());
         _follow = Theming.ThemeService.Follow(_host);
 
         var window = new UI.StoreWindow(model);
