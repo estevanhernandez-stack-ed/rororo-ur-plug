@@ -88,6 +88,10 @@
                                                Foreground="{DynamicResource MutedBrush}"
                                                Visibility="{Binding HasCapabilityState, Converter={StaticResource BoolToVisible}}" />
 
+                                    <TextBlock Text="{Binding NeedsNewerLine}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               Visibility="{Binding HasNeedsNewer, Converter={StaticResource BoolToVisible}}" />
+
                                     <Button Content="Install" Margin="0,12,0,0" HorizontalAlignment="Left"
                                             Command="{Binding InstallCommand}"
                                             AutomationProperties.Name="{Binding InstallAutomationName}" />

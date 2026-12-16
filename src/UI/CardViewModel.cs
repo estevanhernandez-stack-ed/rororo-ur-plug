@@ -19,6 +19,7 @@ public sealed class CardViewModel : INotifyPropertyChanged
     private string _outcome = "";
     private bool _outcomeIsSuccess;
     private bool _idMismatch;
+    private string _needsNewerLine = "";
 
     public CardViewModel(CatalogEntry entry, Func<CardViewModel, Task> install, Func<CardViewModel, bool> canInstall)
     {
@@ -105,6 +106,20 @@ public sealed class CardViewModel : INotifyPropertyChanged
             if (Set(ref _idMismatch, value)) InstallCommand.RaiseCanExecuteChanged();
         }
     }
+
+    /// <summary>Set when the plugin needs a newer RoRoRo than the connected one. Empty means no gate. Install stays off.</summary>
+    public string NeedsNewerLine
+    {
+        get => _needsNewerLine;
+        set
+        {
+            if (!Set(ref _needsNewerLine, value)) return;
+            Raise(nameof(HasNeedsNewer));
+            InstallCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    public bool HasNeedsNewer => !string.IsNullOrEmpty(_needsNewerLine);
 
     /// <summary>Whether the Install button is on right now. Tests read this.</summary>
     public bool CanInstall => _canInstall(this);

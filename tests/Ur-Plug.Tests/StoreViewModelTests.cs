@@ -16,8 +16,11 @@ public class StoreViewModelTests
 
     private static string Base(string id) => $"https://example.test/{id}/";
 
-    private static string Row(string id, string name, string version = "1.0.0", string? url = null) =>
-        $$"""{"id":"{{id}}","name":"{{name}}","description":"About {{name}}.","publisher":"626Labs LLC","latestVersion":"{{version}}","installUrl":"{{url ?? Base(id)}}"}""";
+    private static string Row(string id, string name, string version = "1.0.0", string? url = null, string? minHost = null)
+    {
+        var min = minHost is null ? "" : $$""","minHostVersion":"{{minHost}}" """.TrimEnd();
+        return $$"""{"id":"{{id}}","name":"{{name}}","description":"About {{name}}.","publisher":"626Labs LLC","latestVersion":"{{version}}","installUrl":"{{url ?? Base(id)}}"{{min}} }""";
+    }
 
     private static string Catalog(params string[] rows) => "[" + string.Join(",", rows) + "]";
 
@@ -523,5 +526,69 @@ public class StoreViewModelTests
 
         Assert.Equal(12, model.Cards.Count);
         Assert.InRange(handler.MaxOpen, 2, 4);
+    }
+
+    private static async Task<Rig> Gated(string? hostVersion, string? minHost)
+    {
+        var rig = new Rig();
+        rig.Host.HostVersion = hostVersion;
+        rig.Catalog(Catalog(Row("a.one", "RoRoRo Ur One", "0.2.0", minHost: minHost)));
+        rig.Manifest("a.one", ManifestFor("a.one", "host.commands.request-install"));
+        await rig.Load();
+        return rig;
+    }
+
+    [Fact]
+    public async Task A_plugin_needing_a_newer_host_is_gated_with_the_line()
+    {
+        var rig = await Gated("1.45.0.0", "1.46.0.0");
+        var card = rig.Model.Cards[0];
+        Assert.Equal("Needs RoRoRo 1.46 or newer. You have 1.45.", card.NeedsNewerLine);
+        Assert.True(card.HasNeedsNewer);
+        Assert.False(card.CanInstall);
+    }
+
+    [Theory]
+    [InlineData("1.45.0.0", "1.45.0.0")]
+    [InlineData("1.45.0.0", "1.45")]
+    [InlineData("1.45.0.0", "1.19.0")]
+    [InlineData("1.45.0.0", null)]
+    [InlineData("1.45.0.0", "soon")]
+    [InlineData("1.45.0.0", "1.46.x")]
+    [InlineData(null, "1.46.0.0")]
+    [InlineData("1", "1.46.0.0")]
+    [InlineData("dev", "1.46.0.0")]
+    public async Task Equal_older_missing_or_unparsable_versions_gate_nothing(string? host, string? minHost)
+    {
+        var rig = await Gated(host, minHost);
+        var card = rig.Model.Cards[0];
+        Assert.Equal("", card.NeedsNewerLine);
+        Assert.False(card.HasNeedsNewer);
+        Assert.True(card.CanInstall);
+    }
+
+    [Fact]
+    public async Task The_gate_lifts_after_a_reconnect_to_a_newer_host()
+    {
+        var rig = await Gated("1.45.0.0", "1.46.0.0");
+        Assert.True(rig.Model.Cards[0].HasNeedsNewer);
+
+        rig.Host.State = HostState.NotRunning;
+        rig.Host.VersionAfterConnect = "1.46.0.0";
+        await rig.Model.RefreshCommand.RunAsync();
+
+        var card = rig.Model.Cards[0];
+        Assert.False(card.HasNeedsNewer);
+        Assert.True(card.CanInstall);
+    }
+
+    [Fact]
+    public async Task A_host_that_is_not_connected_gates_nothing()
+    {
+        var rig = await Gated("1.45.0.0", "1.46.0.0");
+        rig.Host.State = HostState.NotRunning;
+        rig.Host.StateAfterConnect = HostState.NotRunning;
+        await rig.Model.RefreshCommand.RunAsync();
+        Assert.False(rig.Model.Cards[0].HasNeedsNewer);
     }
 }
