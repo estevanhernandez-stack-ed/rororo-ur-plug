@@ -31,5 +31,10 @@
       <Link>manifest.json</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- IconRecolorTests reads the real family icons from here. Tests only: the plugin zip never sees them. -->
+    <None Include="Fixtures\icons\*.png">
+      <Link>Fixtures\icons\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>

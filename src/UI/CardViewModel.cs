@@ -65,6 +65,9 @@ public sealed class CardViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>The icon as the plugin published it. <see cref="Icon"/> is this, repainted for the current palette.</summary>
+    public ImageSource? OriginalIcon { get; set; }
+
     public bool HasIcon => _icon is not null;
     public bool ShowLetterTile => _icon is null;
 
