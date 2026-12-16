@@ -1,6 +1,8 @@
 # RoRoRo Ur Plug
 
-Ur Plug is a storefront for RoRoRo's plugins. It lists the plugins in RoRoRo's catalog, shows what each one asks for, and hands the install to RoRoRo. RoRoRo does every install through its own consent sheet, so nothing installs without your click there.
+Ur Plug is a storefront for RoRoRo's plugins. It lists the plugins in RoRoRo's catalog, shows what each one asks for, says when one needs a newer RoRoRo than yours, and hands the install to RoRoRo. RoRoRo does every install through its own consent sheet, so nothing installs without your click there.
+
+A card shows the plugin's icon, name, description and capabilities. When a plugin needs a newer RoRoRo than the one you run, the card says so and its Install stays off until you update. The 626 Labs plugin icons follow RoRoRo's theme; icons from other publishers are shown as they came.
 
 ## What it will not do
 
